@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  font-family:'Pacifico',cursive;
+  background:linear-gradient(#fff0f5,#ffe4ec);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Background effects */
+.effects{position:fixed;width:100%;height:100%;pointer-events:none;top:0;left:0}
+
+/* Floating hearts */
+.heart{position:absolute;font-size:18px;animation:float 6s linear infinite}
+@keyframes float{0%{transform:translateY(100vh);opacity:1}100%{transform:translateY(-10vh);opacity:0}}
+
+/* Sakura */
+.sakura{position:absolute;font-size:16px;animation:fall 8s linear infinite}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) rotate(360deg)}}
+
+/* Beat animation */
+@keyframes beat{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+.beat{animation:beat 0.8s infinite}
+
+/* Glow */
+.glow{
+  color:#ff5c8a;
+  text-shadow:0 0 8px #ff9aa2,0 0 18px #ffd1dc,0 0 28px #ffe4ec;
+}
+
+/* Card */
+.card{
+  background:white;
+  padding:24px;
+  border-radius:22px;
+  width:90%;
+  max-width:350px;
+  text-align:center;
+  box-shadow:0 15px 35px rgba(0,0,0,.15);
+  z-index:2;
+}
+.anime{font-size:42px}
+.gifts{display:flex;justify-content:space-around;margin:20px 0}
+.gift{font-size:42px;cursor:pointer}
+
+button{
+  padding:10px 22px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  cursor:pointer;
+}
+#yes{background:#ff6f91;color:white}
+#no{background:#bdbdbd;position:absolute}
+
+/* Cursor hearts */
+.cursor-heart{
+  position:fixed;
+  pointer-events:none;
+  animation:cursorFade 1s forwards;
+}
+@keyframes cursorFade{
+  from{opacity:1;transform:scale(1)}
+  to{opacity:0;transform:scale(2)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="effects" id="effects"></div>
+
+<!-- YouTube Player -->
+<div id="player" style="display:none;"></div>
+
+<div class="card" id="p1">
+  <h1 class="glow">Choose a Gift 🎁</h1>
+  <div class="anime beat">🧸💗</div>
+  <div class="gifts">
+    <div class="gift" onclick="openGift()">🎁</div>
+    <div class="gift" onclick="openGift()">🎁</div>
+    <div class="gift" onclick="openGift()">🎁</div>
+  </div>
+  <button onclick="playSong()">Play song 🎵</button>
+</div>
+
+<div class="card" id="p2" style="display:none;">
+  <h1 class="glow">For You 💐</h1>
+  <div class="anime beat">🐻🌸</div>
+  <p id="t1"></p>
+  <button onclick="next()">Next 💕</button>
+</div>
+
+<div class="card" id="p3" style="display:none;">
+  <h1 class="glow">Will you be my Valentine? 💖</h1>
+  <div class="anime beat">💓🐥</div><br><br>
+  <button id="yes" class="beat" onclick="yes()">Yes</button>
+  <button id="no" onmouseover="moveNo()">No</button>
+</div>
+
+<div class="card" id="p4" style="display:none;">
+  <h1 class="glow">Yayyy ✨</h1>
+  <div class="anime beat">🧸🌷</div>
+  <p id="t2"></p>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+let player;
+
+/* YouTube API – JVKE (her) */
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('player',{
+    height:'0',width:'0',
+    videoId:'k3Yz8Y1q9w0', // JVKE – this is what falling in love feels like
+    playerVars:{playsinline:1}
+  });
+}
+function playSong(){ if(player) player.playVideo(); }
+
+/* Navigation */
+function openGift(){
+  p1.style.display="none";
+  p2.style.display="block";
+  typeText("t1","You make everything feel lighter, softer, and warmer 💗");
+}
+function next(){
+  p2.style.display="none";
+  p3.style.display="block";
+}
+function yes(){
+  p3.style.display="none";
+  p4.style.display="block";
+  typeText("t2","This moment means more than words 💖");
+  confettiBlast();
+}
+function moveNo(){
+  no.style.left=Math.random()*220+"px";
+  no.style.top=Math.random()*220+"px";
+}
+
+/* Typing effect */
+function typeText(id,text){
+  let i=0,el=document.getElementById(id);
+  el.innerHTML="";
+  let t=setInterval(()=>{
+    if(i<text.length){el.innerHTML+=text[i++];}
+    else clearInterval(t);
+  },45);
+}
+
+/* Floating hearts & sakura */
+const effects=document.getElementById("effects");
+setInterval(()=>{
+  let h=document.createElement("div");
+  h.className="heart";
+  h.style.left=Math.random()*100+"vw";
+  h.innerHTML="💗";
+  effects.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},500);
+
+setInterval(()=>{
+  let s=document.createElement("div");
+  s.className="sakura";
+  s.style.left=Math.random()*100+"vw";
+  s.innerHTML="🌸";
+  effects.appendChild(s);
+  setTimeout(()=>s.remove(),8000);
+},700);
+
+/* Cursor hearts */
+document.addEventListener("mousemove",e=>{
+  let h=document.createElement("div");
+  h.className="cursor-heart";
+  h.style.left=e.clientX+"px";
+  h.style.top=e.clientY+"px";
+  h.innerHTML="💖";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),1000);
+});
+
+/* Confetti */
+function confettiBlast(){
+  for(let i=0;i<60;i++){
+    let c=document.createElement("div");
+    c.innerHTML="🎉";
+    c.style.position="fixed";
+    c.style.left=Math.random()*100+"vw";
+    c.style.top="-10px";
+    c.style.fontSize="20px";
+    c.style.animation="fall 3s linear";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+}
+</script>
+
+</body>
+</html>
